@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="py-5 bg-light min-vh-100 d-flex align-items-center">
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <span class="fs-1">🌱</span>
+                            <h2 class="fw-bold text-dark mt-2">Create an Account</h2>
+                            <p class="text-muted">Join GreenPlate to reduce food waste</p>
+                        </div>
+                        {% if error %}
+                        <div class="alert alert-danger" role="alert">
+                            {{ error }}
+                        </div>
+                        {% endif %}
+                        <form method="POST" action="{{ url_for('register') }}">
+                            <div class="mb-3">
+                                <label for="fullName" class="form-label fw-semibold">Full Name</label>
+                                <input type="text" class="form-control form-control-lg rounded-3" id="fullName"
+                                    name="full_name" placeholder="Enter your full name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="registerEmail" class="form-label fw-semibold">Email Address</label>
+                                <input type="email" class="form-control form-control-lg rounded-3" id="registerEmail"
+                                    name="email" placeholder="name@example.com" required>
+                            <div class="mb-3">
+                                <label for="phone" class="form-label fw-semibold">
+                                    Phone Number
+                                </label>
+                                <input
+                                    type="tel"
+                                    class="form-control form-control-lg rounded-3"
+                                    id="phone"
+                                    name="phone"
+                                    placeholder="Enter your phone number"
+                                    pattern="[+]?[0-9]{10,15}"
+                                    title="Enter a valid phone number"
+                                    required>
+                            </div>
+                                </div>
+                            <div class="mb-3">
+                                <label for="registerPassword" class="form-label fw-semibold">Password</label>
+                                <input type="password" class="form-control form-control-lg rounded-3"
+                                    id="registerPassword" name="password" placeholder="••••••••" required>
+                            </div>
+                            <div class="mb-4">
+                                <label for="confirmPassword" class="form-label fw-semibold">Confirm Password</label>
+                                <input type="password" class="form-control form-control-lg rounded-3"
+                                    id="confirmPassword" placeholder="••••••••" required>
+                            </div>
+                            <div class="mb-4">
+                                <label for="role" class="form-label fw-semibold">Role</label>
+                                <select class="form-select form-select-lg rounded-3" id="role" name="role" required>
+                                    <option value="" disabled selected>Select your role</option>
+                                    <option value="restaurant">Restaurant</option>
+                                    <option value="ngo">NGO</option>
+                                </select>
+                            </div>
+                            <!-- Sprint 21.1: Optional location fields -->
+                            <div class="mb-3">
+                                <label for="city" class="form-label fw-semibold">City <span class="text-muted fw-normal">(optional)</span></label>
+                                <input type="text" class="form-control form-control-lg rounded-3" id="city"
+                                    name="city" placeholder="e.g. Mumbai">
+                            </div>
+                            <div class="mb-3">
+                                <label for="state" class="form-label fw-semibold">State <span class="text-muted fw-normal">(optional)</span></label>
+                                <input type="text" class="form-control form-control-lg rounded-3" id="state"
+                                    name="state" placeholder="e.g. Maharashtra">
+                            </div>
+                            <div class="mb-4">
+                                <label for="country" class="form-label fw-semibold">Country <span class="text-muted fw-normal">(optional)</span></label>
+                                <input type="text" class="form-control form-control-lg rounded-3" id="country"
+                                    name="country" placeholder="e.g. India">
+                            </div>
+                            <!-- Sprint 21.2: Optional coordinates -->
+                            <div class="mb-3">
+                                <label for="latitude" class="form-label fw-semibold">Latitude <span class="text-muted fw-normal">(optional)</span></label>
+                                <input type="number" step="any" class="form-control form-control-lg rounded-3" id="latitude"
+                                    name="latitude" placeholder="e.g. 19.0760">
+                            </div>
+                            <div class="mb-4">
+                                <label for="longitude" class="form-label fw-semibold">Longitude <span class="text-muted fw-normal">(optional)</span></label>
+                                <input type="number" step="any" class="form-control form-control-lg rounded-3" id="longitude"
+                                    name="longitude" placeholder="e.g. 72.8777">
+                            </div>
+                            <button type="submit"
+                                class="btn btn-success btn-lg w-100 rounded-pill shadow-sm fw-bold mb-3">Register</button>
+                        </form>
+                        <div class="text-center mt-3">
+                            <p class="text-muted mb-0">Already have an account? <a href="{{ url_for('login') }}"
+                                    class="text-success fw-bold text-decoration-none">Login</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,125 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-5">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show mb-4 shadow-sm" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row mb-4">
+        <div class="col-md-12 text-center">
+            <h1 class="display-5 fw-bold text-primary mb-3">My Claims</h1>
+            <p class="lead text-muted">View all the food donations you have successfully claimed.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        {% if claims %}
+            {% for donation in claims %}
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm h-100 border-0">
+                    <div class="card-body d-flex flex-column">
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="card-title fw-bold mb-0 text-primary">{{ donation.food_name }}</h5>
+
+                            {% if donation.status == 'picked_up' %}
+                                <span class="badge bg-success rounded-pill px-3">Picked Up</span>
+                            {% else %}
+                                <span class="badge bg-primary rounded-pill px-3">{{ donation.status|capitalize }}</span>
+                            {% endif %}
+                        </div>
+
+                        <h6 class="card-subtitle mb-3 text-muted">
+                            <i class="bi bi-shop me-2"></i>
+                            {{ donation.restaurant.full_name }}
+                        </h6>
+
+                        <!-- Restaurant Contact Details -->
+                        {% if donation.restaurant %}
+                        <div class="bg-light rounded-3 p-3 mb-3">
+                            <h6 class="fw-bold mb-2">
+                                <i class="bi bi-person-lines-fill me-2"></i>Restaurant Contact
+                            </h6>
+
+                            <p class="mb-1">
+                                <i class="bi bi-envelope me-2"></i>
+                                <a href="mailto:{{ donation.restaurant.email }}">
+                                    {{ donation.restaurant.email }}
+                                </a>
+                            </p>
+
+                            {% if donation.restaurant.phone %}
+                            <p class="mb-0">
+                                <i class="bi bi-telephone me-2"></i>
+                                <a href="tel:{{ donation.restaurant.phone }}">
+                                    {{ donation.restaurant.phone }}
+                                </a>
+                            </p>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <hr>
+
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-2">
+                                <i class="bi bi-box-seam text-secondary me-2"></i>
+                                <strong>Quantity:</strong> {{ donation.quantity }}
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-clock-history text-danger me-2"></i>
+                                <strong>Expires:</strong> {{ donation.expiry_time.strftime('%b %d, %Y %I:%M %p') }}
+                            </li>
+                            <li>
+                                <i class="bi bi-info-circle text-info me-2"></i>
+                                <strong>Description:</strong> {{ donation.description or "No description provided." }}
+                            </li>
+                        </ul>
+
+                        {% if donation.status == 'claimed' %}
+                        <div class="mt-auto pt-3">
+                            <form method="POST"
+                                action="{{ url_for('ngo_pickup_donation', donation_id=donation.id) }}"
+                                onsubmit="return confirm('Have you picked up this donation?');">
+                                <button type="submit" class="btn btn-success w-100 rounded-pill fw-bold shadow-sm">
+                                    <i class="bi bi-check-circle me-2"></i>Mark as Picked Up
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
+
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-md-12 text-center my-5">
+                <div class="p-5 bg-light rounded-4 shadow-sm border">
+                    <i class="bi bi-inbox fs-1 text-muted mb-3 d-block"></i>
+                    <h4 class="text-muted fw-bold">No donations claimed yet.</h4>
+                    <p class="text-muted mb-0">Visit the Browse Donations page to find available listings.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12 text-center">
+            <a href="{{ url_for('ngo_dashboard') }}" class="btn btn-outline-secondary px-4 rounded-pill">
+                <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
