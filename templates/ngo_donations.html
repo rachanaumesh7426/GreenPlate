@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show mb-4 shadow-sm" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-md-12 text-center">
+            <h1 class="display-5 fw-bold text-success mb-3">Available Food Donations</h1>
+            <p class="lead text-muted">Browse fresh food listings from local restaurants ready for donation.</p>
+        </div>
+    </div>
+    
+    <!-- Sprint 21.3: Location Detection Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm border-0 bg-light">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <h5 class="mb-1 fw-bold text-muted"><i class="bi bi-geo-alt-fill me-2"></i>Nearby Discovery</h5>
+                        <p class="mb-0 text-muted small" id="location-status-text">
+                            {% if session.get('current_lat') and session.get('current_lon') %}
+                            📍 Location detected
+                            {% else %}
+                            Location not set for nearby search.
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div>
+                        <button id="btn-use-location" class="btn btn-primary rounded-pill shadow-sm">
+                            <i class="bi bi-crosshair me-2"></i>
+                            {% if session.get('current_lat') and session.get('current_lon') %}
+                            Update My Location
+                            {% else %}
+                            Use My Location
+                            {% endif %}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Filters Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm border-0 bg-light">
+                <div class="card-body">
+                    <form method="GET" action="{{ url_for('ngo_donations') }}" class="row g-3 align-items-end">
+                        <div class="col-md-5">
+                            <label for="search" class="form-label fw-bold text-muted">Search Food or Restaurant</label>
+                            <input type="text" class="form-control" id="search" name="search" placeholder="e.g., biryani" value="{{ search_query }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="food_type" class="form-label fw-bold text-muted">Food Type</label>
+                            <select class="form-select" id="food_type" name="food_type">
+                                <option value="">All Food Types</option>
+                                <option value="Prepared Meals" {% if food_type_filter == 'Prepared Meals' %}selected{% endif %}>Prepared Meals</option>
+                                <option value="Raw Ingredients" {% if food_type_filter == 'Raw Ingredients' %}selected{% endif %}>Raw Ingredients</option>
+                                <option value="Packaged Food" {% if food_type_filter == 'Packaged Food' %}selected{% endif %}>Packaged Food</option>
+                                <option value="Bakery Items" {% if food_type_filter == 'Bakery Items' %}selected{% endif %}>Bakery Items</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-success w-100"><i class="bi bi-search me-1"></i> Search</button>
+                                <a href="{{ url_for('ngo_donations') }}" class="btn btn-outline-secondary w-100">Clear</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Results Count -->
+    {% if search_query or food_type_filter %}
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <h6 class="text-muted">Found {{ donations|length }} matching donation(s).</h6>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Donations Grid -->
+    <div class="row">
+        {% if donations %}
+            {% for donation in donations %}
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm h-100 border-0">
+                    <div class="card-body">
+                        <!-- Card Header with Title and Status -->
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="card-title fw-bold mb-0 text-success">{{ donation.food_name }}</h5>
+                            <span class="badge bg-success rounded-pill px-3">{{ donation.status|capitalize }}</span>
+                        </div>
+                        
+                        <!-- Restaurant Name -->
+                        <h6 class="card-subtitle mb-3 text-muted">
+                            <i class="bi bi-shop me-2"></i>{{ donation.restaurant.full_name }}
+                        </h6>
+                        
+                        <hr>
+                        
+                        <!-- Donation Details -->
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-2">
+                                <i class="bi bi-box-seam text-primary me-2"></i>
+                                <strong>Quantity:</strong> {{ donation.quantity }}
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-clock-history text-danger me-2"></i>
+                                <strong>Expires:</strong> {{ donation.expiry_time.strftime('%b %d, %Y %I:%M %p') }}
+                            </li>
+                            {% if donation.distance_km is not none %}
+                            <li class="mb-2">
+                                <i class="bi bi-geo-alt text-success me-2"></i>
+                                <strong>Distance:</strong> {{ "%.1f"|format(donation.distance_km) }} km away
+                            </li>
+                            {% endif %}
+                            <li>
+                                <i class="bi bi-info-circle text-info me-2"></i>
+                                <strong>Description:</strong> {{ donation.description or "No description provided." }}
+                            </li>
+                        </ul>
+                        
+                        <!-- View Details Button -->
+                        <div class="mt-auto">
+                            <a href="{{ url_for('ngo_donation_detail', donation_id=donation.id) }}" class="btn btn-outline-primary w-100 rounded-pill fw-bold shadow-sm">
+                                <i class="bi bi-eye me-2"></i>View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <!-- Empty State Message when no donations are available -->
+            <div class="col-md-12 text-center my-5">
+                <div class="p-5 bg-light rounded-4 shadow-sm border">
+                    <i class="bi bi-inbox fs-1 text-muted mb-3 d-block"></i>
+                    {% if search_query or food_type_filter %}
+                    <h4 class="text-muted fw-bold">No donations match your search.</h4>
+                    <p class="text-muted mb-3">Try adjusting your filters or search terms.</p>
+                    <a href="{{ url_for('ngo_donations') }}" class="btn btn-outline-secondary rounded-pill px-4">Clear Filters</a>
+                    {% else %}
+                    <h4 class="text-muted fw-bold">No food donations are currently available.</h4>
+                    <p class="text-muted mb-0">Please check back later for new listings from partner restaurants.</p>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Navigation Back to Dashboard -->
+    <div class="row mt-4">
+        <div class="col-md-12 text-center">
+            <a href="{{ url_for('ngo_dashboard') }}" class="btn btn-outline-secondary px-4 rounded-pill">
+                <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const btnUseLocation = document.getElementById("btn-use-location");
+    const statusText = document.getElementById("location-status-text");
+
+    if(btnUseLocation) {
+        btnUseLocation.addEventListener("click", function() {
+            if (!navigator.geolocation) {
+                alert("Geolocation is not supported by your browser.");
+                return;
+            }
+
+            statusText.innerHTML = "Detecting location... <div class='spinner-border spinner-border-sm text-primary' role='status'></div>";
+            btnUseLocation.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+
+                    // Send to backend endpoint
+                    fetch("{{ url_for('ngo_update_location') }}", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({ latitude: lat, longitude: lon })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if(data.success) {
+                            statusText.innerHTML = "📍 Location detected";
+                            btnUseLocation.innerHTML = "<i class='bi bi-crosshair me-2'></i>Update My Location";
+                            // Reload the page to display updated distances while preserving current filters
+                            window.location.reload();
+                        } else {
+                            statusText.innerHTML = "<span class='text-danger'>" + (data.error || "Error updating location.") + "</span>";
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error:", error);
+                        statusText.innerHTML = "<span class='text-danger'>Network error while updating location.</span>";
+                    })
+                    .finally(() => {
+                        btnUseLocation.disabled = false;
+                    });
+                },
+                function(error) {
+                    btnUseLocation.disabled = false;
+                    let errorMsg = "Unable to retrieve your location.";
+                    if (error.code === error.PERMISSION_DENIED) {
+                        errorMsg = "Location permission denied. You can continue browsing normally.";
+                    } else if (error.code === error.POSITION_UNAVAILABLE) {
+                        errorMsg = "Location information is unavailable.";
+                    } else if (error.code === error.TIMEOUT) {
+                        errorMsg = "The request to get user location timed out.";
+                    }
+                    statusText.innerHTML = "<span class='text-danger'>" + errorMsg + "</span>";
+                    console.error("Geolocation error:", error);
+                },
+                {
+                    timeout: 10000 // 10 seconds timeout
+                }
+            );
+        });
+    }
+});
+</script>
+{% endblock %}
